@@ -1,7 +1,28 @@
+"""
+Pomodoro-style Study Timer
+--------------------------
+Enter your study time (in minutes), press Start, and the timer counts down.
+When the study session ends, a break starts automatically.
 
+    break time = study time / 5
+
+Example: 25 min study -> 5 min break, 50 min study -> 10 min break.
+
+Run with:  python pomodoro_timer.py
+Requires only the Python standard library (tkinter).
+"""
+
+import sys
 import time
-import tkinter as tk
-from tkinter import messagebox
+
+try:
+    import tkinter as tk
+    from tkinter import messagebox
+except ImportError:
+    sys.exit("tkinter is not installed. On Ubuntu/Debian run: sudo apt install python3-tk\n"
+             "No window available? Use the terminal version instead: python3 cli_timer.py 25")
+
+from timer_logic import break_seconds, format_time, parse_minutes
 
 # ---------- Colors ----------
 BG = "#1e1f2b"
@@ -12,10 +33,7 @@ TRACK_COLOR = "#33364a"
 BTN_BG = "#2d3047"
 
 
-def fmt(seconds: float) -> str:
-    """Format seconds as MM:SS."""
-    seconds = max(0, int(round(seconds)))
-    return f"{seconds // 60:02d}:{seconds % 60:02d}"
+fmt = format_time   # shared MM:SS formatter from timer_logic.py
 
 
 class PomodoroApp:
@@ -104,9 +122,9 @@ class PomodoroApp:
 
     # ---------- Input handling ----------
     def _get_minutes(self):
+        """Return minutes, or None if the input is empty/invalid (see timer_logic.py)."""
         try:
-            m = float(self.minutes_var.get())
-            return m if m > 0 else None
+            return parse_minutes(self.minutes_var.get())
         except ValueError:
             return None
 
@@ -115,7 +133,7 @@ class PomodoroApp:
         if m is None:
             self.break_label.config(text="Enter a valid number of minutes")
             return
-        brk = m * 60 / 5
+        brk = break_seconds(m * 60)
         self.break_label.config(text=f"Break after session: {fmt(brk)}  (study ÷ 5)")
 
     def _on_minutes_change(self):
@@ -129,7 +147,10 @@ class PomodoroApp:
     def start(self):
         m = self._get_minutes()
         if m is None:
-            messagebox.showwarning("Invalid time", "Please enter a positive number of minutes.")
+            try:
+                parse_minutes(self.minutes_var.get())
+            except ValueError as err:
+                messagebox.showwarning("Invalid time", str(err))
             return
         self.study_seconds = m * 60
         self._begin_phase("study", self.study_seconds)
@@ -170,8 +191,8 @@ class PomodoroApp:
         if self.mode == "study":
             self.sessions_done += 1
             self.session_label.config(text=f"Sessions completed: {self.sessions_done}")
-            break_seconds = self.study_seconds / 5      # <-- the break formula
-            self._begin_phase("break", break_seconds)
+            break_seconds_left = break_seconds(self.study_seconds)   # <-- break = study / 5
+            self._begin_phase("break", break_seconds_left)
         else:
             self.running = False
             self.mode = "idle"
@@ -213,6 +234,10 @@ class PomodoroApp:
 
 
 if __name__ == "__main__":
-    root = tk.Tk()
+    try:
+        root = tk.Tk()
+    except tk.TclError:
+        sys.exit("Could not open a window (no display found).\n"
+                 "Use the terminal version instead: python3 cli_timer.py 25")
     PomodoroApp(root)
     root.mainloop()
