@@ -11,11 +11,6 @@ BREAK_DIVISOR = 5       # break = study time / 5
 
 
 def parse_minutes(text):
-    """Turn what the user typed into a number of minutes.
-
-    Raises ValueError with a friendly message for empty, non-numeric,
-    non-finite, zero, negative or too-large input.
-    """
     cleaned = (text or "").strip().replace(",", ".")
     if not cleaned:
         raise ValueError("Please enter the study time in minutes.")
@@ -38,6 +33,5 @@ def break_seconds(study_seconds):
 
 
 def format_time(seconds):
-    """Format seconds as MM:SS (rounds up, never negative)."""
     seconds = max(0, math.ceil(seconds - 0.001))
     return f"{seconds // 60:02d}:{seconds % 60:02d}"
