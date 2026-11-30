@@ -92,4 +92,4 @@ Roadmap
 [x] Polish satellite terrain detail and expand automated test coverage
 
 Demo
-4-Minute Video Walkthrough: Watch the Demo Video
+4-Minute Video Walkthrough: [Watch the Demo Video](https://youtu.be/Ygy9wHkuhGQ)
